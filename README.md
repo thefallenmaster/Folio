@@ -1,51 +1,54 @@
+<div align="center">
+
+<img src="docs/assets/folio-icon.png" alt="Folio App Icon" width="112" height="112" />
+
 # Folio
 
-**Folio** (`com.folio.vault`) is a private, offline-first Android file vault and organiser built with Kotlin, Jetpack Compose, and Material 3 (styled with a calm, Apple Files-inspired interface).
+**Private, offline-first file vault and organiser for Android.**
 
-Every imported file is stored exclusively inside the app's private internal sandbox using opaque UUID filenames, keeping files hidden from standard Android file managers and gallery apps.
+[![Platform](https://img.shields.io/badge/Platform-Android-34C759?style=flat-square&logo=android&logoColor=white)](https://developer.android.com)
+[![Min SDK](https://img.shields.io/badge/Min%20SDK-26-007AFF?style=flat-square)](#tech-stack)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-0A6CFF?style=flat-square)](#tech-stack)
+[![License](https://img.shields.io/badge/License-Non--Commercial-FF9500?style=flat-square)](LICENSE)
+
+<br />
+
+<img src="docs/assets/folio-demo.gif" alt="Folio App Demo" width="300" />
+
+</div>
+
+---
+
+## Overview
+
+**Folio** (`com.folio.vault`) stores every imported file and folder exclusively inside the app's private internal sandbox using opaque UUID filenames (`vault_<uuid>.bin`). Your files stay completely hidden from standard Android file managers and gallery apps.
+
+Built with **Kotlin**, **Jetpack Compose**, and a custom **Apple Files-inspired** light & dark design system — no ads, no telemetry, no storage permissions, and no `INTERNET` permission in the offline build.
 
 ---
 
 ## Features
 
-- **Private Internal Sandbox Storage**
-  - Stores imported files in `context.filesDir/folio_vault/` as `vault_<uuid>.bin` (buffered `8192`-byte streaming on `Dispatchers.IO`, atomic rename, temp file cleanup on failure/cancellation).
-  - Keeps display names, extensions, MIME types, sizes, tags, favourites, and folder hierarchy strictly inside Room.
-  - Zero storage permissions (`READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`), zero `MediaStore`/`MediaScannerConnection` exposure, and no `INTERNET` permission in the offline build.
-  - Hardened backups: `android:allowBackup="false"` plus explicit exclusions in `backup_rules.xml` and `data_extraction_rules.xml`.
-  - Uses Android's Storage Access Framework (`OpenMultipleDocuments`) for imports and `FileProvider` (`FLAG_GRANT_READ_URI_PERMISSION`) only when the user explicitly taps **Share** or **Open with Another App**.
-- **Complete Folder & File CRUD**
-  - Unlimited nested folders with scrollable breadcrumbs, duplicate collision handling, and illegal-character validation.
-  - Grid (3-column) and List (inset grouped) views with sorting by Name, Date Modified, Date Added, Size, and Kind (Ascending/Descending).
-  - Real-time search scoped to either the current folder or the entire vault.
-  - Multi-select batch Favourite, Move, Copy, and Delete.
-  - Circular hierarchy guardrail blocking moving or copying a folder into itself or its subfolders.
-  - Soft-delete **Recently Deleted** (Trash) preserving `originalParentId`, recursive restore (falling back to root if the original parent was deleted), and permanent deletion removing both Room rows and physical bytes/thumbnails.
-- **Built-in Private Previews**
-  - **Images:** Pinch-to-zoom, double-tap zoom, and pan.
-  - **PDFs:** Mutex-guarded lazy page rendering with `android.graphics.pdf.PdfRenderer`.
-  - **Text / Code / Markdown / JSON:** Scrollable reader with line-wrap toggle and copy button.
-  - **Audio / Video:** Inline playback powered by Media3 ExoPlayer.
-  - **Other formats:** Metadata card with explicit **Open with Another App** / **Share** actions.
-- **Privacy & Appearance Settings**
-  - Theme selector (**System / Light / Dark**) synced dynamically with Android status/navigation bars.
-  - **Hide Content in App Switcher** (`WindowManager.LayoutParams.FLAG_SECURE`).
-  - **App Lock (Biometric / Device PIN)** via `androidx.biometric:biometric`.
-  - Live vault storage usage, thumbnail cache size, and one-tap **Clear Thumbnail Cache**.
-- **Encrypted Backup Pipeline (Local Dry-Run Ready)**
-  - Includes `VaultBackupEncryptor`, a streaming **AES-256-GCM** envelope encryptor (`FOLIOE2E` header, random 16-byte salt, PBKDF2-HMAC-SHA256 100k iterations, random 12-byte IV, 128-bit auth tag).
-  - Run an interactive dry-run from **Settings → Google Drive Sync → Test Encrypted Upload (Dry-Run)** to encrypt vault files, confirm SHA-256 round-trip decryption, verify wrong-passphrase rejection, and wipe temp files immediately.
+| Area | Highlights |
+| --- | --- |
+| **Private Sandbox** | Files streamed into `filesDir/folio_vault/` (`8192`-byte buffer, atomic rename, temp cleanup). Zero `MediaStore`, `READ/WRITE_EXTERNAL_STORAGE`, or `INTERNET` permissions. `allowBackup="false"` with explicit backup exclusions. |
+| **Folder & File CRUD** | Unlimited nested folders with breadcrumbs, colour tags, duplicate collision checks, Quick Notes (`.txt`), Grid/List toggle, sort menu, real-time search (current folder or all vault), and multi-select batch actions. |
+| **Safe Hierarchy & Trash** | Circular move/copy protection, physical byte duplication on copy, soft-delete **Recently Deleted** preserving `originalParentId`, recursive restore, and permanent deletion removing both Room rows and disk bytes/thumbnails. |
+| **Built-in Previews** | Pinch/double-tap zoom image viewer, mutex-guarded `PdfRenderer` PDF viewer, text/code/JSON reader with line-wrap & copy, Media3 ExoPlayer audio/video playback, and explicit `FileProvider` sharing (`FLAG_GRANT_READ_URI_PERMISSION`). |
+| **Privacy & Appearance** | System / Light / Dark themes synced with system bars, **Hide Content in App Switcher** (`FLAG_SECURE`), **Biometric / PIN App Lock**, live vault size indicator, and one-tap thumbnail cache clearing. |
+| **Encrypted Backup Pipeline** | Streaming **AES-256-GCM** envelope encryptor (`VaultBackupEncryptor`) with an interactive local dry-run test inside **Settings → Google Drive Sync**. |
 
 ---
 
 ## Tech Stack
 
-- **Language / UI:** Kotlin, Jetpack Compose, Material 3 (custom Apple-inspired design tokens)
-- **Architecture:** MVVM with unidirectional `StateFlow` UI state, Repository pattern, manual `AppContainer` DI
+- **Language & UI:** Kotlin, Jetpack Compose, Material 3 (custom light/dark design tokens)
+- **Architecture:** MVVM with unidirectional `StateFlow`, Repository pattern, manual `AppContainer` DI
 - **Database:** Room with KSP (`2.8.4`)
 - **Preferences:** Jetpack DataStore Preferences (`1.2.1`)
 - **Navigation:** Navigation Compose (`2.10.2`) with slide + fade transitions
-- **Media / Images:** Coil Compose (`2.7.0`), Media3 ExoPlayer & UI (`1.11.2`)
+- **Media & Images:** Coil Compose (`2.7.0`), Media3 ExoPlayer & UI (`1.11.2`)
 - **Security:** AndroidX Biometric (`1.4.0`), `javax.crypto` AES-256-GCM + PBKDF2-HMAC-SHA256
 - **SDK:** `minSdk = 26`, `compileSdk / targetSdk = 37`
 
@@ -57,26 +60,26 @@ Every imported file is stored exclusively inside the app's private internal sand
 app/src/main/
 ├── AndroidManifest.xml
 ├── res/
-│   ├── drawable/          # Adaptive launcher foreground, background, monochrome
-│   ├── mipmap-anydpi-v26/ # Adaptive icon definitions
-│   ├── values/            # Light base theme, strings, colors
-│   ├── values-night/      # Dark base theme
-│   └── xml/               # file_paths.xml, backup_rules.xml, data_extraction_rules.xml
+│   ├── drawable/            # Adaptive launcher foreground, background, monochrome
+│   ├── mipmap-anydpi-v26/   # Adaptive icon definitions
+│   ├── values/              # Light base theme, strings, colors
+│   ├── values-night/        # Dark base theme
+│   └── xml/                 # file_paths.xml, backup_rules.xml, data_extraction_rules.xml
 └── java/com/folio/vault/
     ├── AppContainer.kt
     ├── FolioApplication.kt
     ├── MainActivity.kt
     ├── data/
-    │   ├── local/         # Room entity/DAO/DB, FileVaultStorageManager, ThumbnailGenerator
-    │   ├── repository/    # FolioRepository, SettingsDataStore
-    │   └── sync/          # CloudSyncProvider, GoogleDriveSyncStub, VaultBackupEncryptor
+    │   ├── local/           # Room entity/DAO/DB, FileVaultStorageManager, ThumbnailGenerator
+    │   ├── repository/      # FolioRepository, SettingsDataStore
+    │   └── sync/            # CloudSyncProvider, GoogleDriveSyncStub, VaultBackupEncryptor
     └── ui/
-        ├── components/    # FolioTopBar, FolioBottomBar, VaultItemViews, VaultSheets
-        ├── navigation/    # FolioNavGraph
-        ├── screens/       # Browse, Favourites, Trash, Preview, Settings, DrivePreview, Lock
-        ├── theme/         # Colors, Typography, Shapes, Motion
-        ├── util/          # Formatters, ShareHelper
-        └── viewmodel/     # VaultViewModels
+        ├── components/      # FolioTopBar, FolioBottomBar, VaultItemViews, VaultSheets
+        ├── navigation/      # FolioNavGraph
+        ├── screens/         # Browse, Favourites, Trash, Preview, Settings, DrivePreview, Lock
+        ├── theme/           # Colors, Typography, Shapes, Motion
+        ├── util/            # Formatters, ShareHelper
+        └── viewmodel/       # VaultViewModels
 ```
 
 ---
@@ -91,74 +94,72 @@ app/src/main/
 ./gradlew assembleDebug
 ```
 
-Output APK location: `app/build/outputs/apk/debug/app-debug.apk`.
+Output APK: `app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
 ## How to Set Up Real Google Drive Encrypted Backup
 
-Right now, Folio ships **100% offline** with `GoogleDriveSyncStub` wired behind `CloudSyncProvider` and a real local encryption dry-run powered by `VaultBackupEncryptor`. To connect live uploads to Google Drive:
+Folio currently runs **100% offline** with `GoogleDriveSyncStub` wired behind `CloudSyncProvider` and a real local encryption dry-run powered by `VaultBackupEncryptor`. To connect live encrypted backups to Google Drive:
 
 ### 1. Create a Google Cloud Project & Enable Drive API
-1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create a new project (e.g., `Folio Vault Backup`).
+1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create a project (e.g., `Folio Vault Backup`).
 2. Go to **APIs & Services → Library**, search for **Google Drive API**, and click **Enable**.
 
 ### 2. Configure the OAuth Consent Screen
-1. Navigate to **Google Auth Platform / OAuth consent screen**.
-2. Choose **External** (or **Internal** if using Workspace only) and fill in the app name (`Folio`) and developer contact email.
-3. Add the minimal **App Data** scope so Folio only sees its own hidden app folder in Drive (never the user's personal Drive files):
+1. Open **Google Auth Platform / OAuth consent screen**.
+2. Choose **External** (or **Internal** for Workspace) and enter the app name (`Folio`) and contact email.
+3. Add the least-privilege **App Data** scope so Folio only accesses its own hidden app folder:
    - `https://www.googleapis.com/auth/drive.appdata`
-   - *(Optional alternative if you want users to see encrypted `.folioenc` files in Drive UI: `https://www.googleapis.com/auth/drive.file`)*
+   - *(Optional alternative if you want `.folioenc` files visible in Drive UI: `https://www.googleapis.com/auth/drive.file`)*
 4. While in **Testing** mode, add your Google account(s) under **Test users**.
 
 ### 3. Register an Android OAuth 2.0 Client ID
-1. Get your app's SHA-1 signing certificate fingerprint:
+1. Get your app's SHA-1 signing fingerprint:
    ```bash
    ./gradlew signingReport
    ```
-   Copy the `SHA1` value for the `debug` variant (and later your `release` keystore).
+   Copy the `SHA1` value for `debug` (and later your `release` keystore).
 2. In Cloud Console, go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
-3. Select **Android**, enter:
+3. Choose **Android** and enter:
    - **Package name:** `com.folio.vault`
    - **SHA-1 certificate fingerprint:** the value from `signingReport`
-4. Save the client ID. *(Note: Do not commit release keystores or OAuth secrets to git.)*
 
-### 4. Add Permissions & Dependencies
-In `app/src/main/AndroidManifest.xml`, add network permission only if you want cloud sync enabled:
+*(Never commit release keystores or OAuth secrets to git.)*
+
+### 4. Add Network Permission & Dependencies
+In `app/src/main/AndroidManifest.xml`, add `INTERNET` only for builds with cloud sync enabled:
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-Add Play Services Auth / Credential Manager (`AuthorizationClient`) and an HTTP client (e.g., OkHttp) to `gradle/libs.versions.toml` and `app/build.gradle.kts` (or add a separate `cloud` product flavor so the base build remains strictly offline with no `INTERNET` permission).
+Add Play Services Auth / Credential Manager (`AuthorizationClient`) and an HTTP client (such as OkHttp) to `gradle/libs.versions.toml` and `app/build.gradle.kts` — ideally inside a separate `cloud` product flavor so the default build stays completely offline.
 
 ### 5. Implement `CloudSyncProvider` Using `VaultBackupEncryptor`
 Create `GoogleDriveSyncProvider : CloudSyncProvider` in `app/src/main/java/com/folio/vault/data/sync/`:
 
-1. **Authenticate** via `Identity.getAuthorizationClient(context)` requesting scope `https://www.googleapis.com/auth/drive.appdata` to obtain a short-lived OAuth bearer access token.
-2. **Encrypt before upload** (never send plaintext or raw filenames):
-   - Stream each vault file from `storageManager.resolveVaultFile(storageKey)` through `VaultBackupEncryptor.encryptStream(input, output, passphrase)` into a temporary file in `cacheDir/`.
-   - Encrypt the Room metadata index (folder tree, display names, MIME types, sizes, `storageKey` mappings) into a separate `manifest.folioenc` using `VaultBackupEncryptor.encrypt(...)`.
-3. **Upload via Google Drive REST API v3** (`POST https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart` or `resumable` for large files):
-   - Set metadata JSON:
-     ```json
-     {
-       "name": "vault_<uuid>.bin.folioenc",
-       "parents": ["appDataFolder"]
-     }
-     ```
-   - Send header `Authorization: Bearer <access_token>`.
-   - Delete temporary `.folioenc` files from `cacheDir/` immediately inside a `finally` block.
+1. **Authenticate** via `Identity.getAuthorizationClient(context)` requesting `https://www.googleapis.com/auth/drive.appdata` to receive a short-lived OAuth bearer token.
+2. **Encrypt before upload** (never upload plaintext or raw filenames):
+   - Stream each vault file from `storageManager.resolveVaultFile(storageKey)` through `VaultBackupEncryptor.encryptStream(input, output, passphrase)` into a temp file in `cacheDir/`.
+   - Encrypt the Room metadata index (folder tree, names, MIME types, sizes, `storageKey` mappings) into `manifest.folioenc` via `VaultBackupEncryptor.encrypt(...)`.
+3. **Upload via Drive REST API v3** (`POST https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart` or `resumable` for large files):
+   ```json
+   {
+     "name": "vault_<uuid>.bin.folioenc",
+     "parents": ["appDataFolder"]
+   }
+   ```
+   Include `Authorization: Bearer <access_token>` and delete temporary `.folioenc` files inside a `finally` block.
 4. **Restore flow:**
-   - List files in `appDataFolder` via `GET https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,size,modifiedTime)`.
-   - Download `manifest.folioenc` and decrypt with the user's passphrase via `VaultBackupEncryptor.decrypt(...)`.
-   - Download each encrypted blob, stream-decrypt via `VaultBackupEncryptor.decryptStream(...)` directly into `filesDir/folio_vault/tmp_*.part`, atomically rename to `vault_<uuid>.bin`, and insert Room rows.
-5. **Wire it in `AppContainer.kt`:**
-   Replace `GoogleDriveSyncStub()` with `GoogleDriveSyncProvider(...)`.
+   - List blobs via `GET https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,size,modifiedTime)`.
+   - Download & decrypt `manifest.folioenc` with `VaultBackupEncryptor.decrypt(...)`.
+   - Stream-decrypt each file with `VaultBackupEncryptor.decryptStream(...)` into `filesDir/folio_vault/tmp_*.part`, atomically rename to `vault_<uuid>.bin`, and insert Room records.
+5. **Swap in `AppContainer.kt`:** replace `GoogleDriveSyncStub()` with `GoogleDriveSyncProvider(...)`.
 
-### 6. Recommended Production Safeguards
-- **Wi-Fi Only & Retries:** Schedule background syncs with Android `WorkManager` using `NetworkType.UNMETERED` when the user enables Wi-Fi-only backup.
-- **Passphrase Warning:** Because encryption is end-to-end with PBKDF2 + AES-256-GCM, losing the backup passphrase makes Drive backups permanently unrecoverable.
-- **Selective Sync & Delta Hashing:** Track SHA-256 hashes or `updatedAt` timestamps so unchanged files aren't re-uploaded.
+### 6. Production Safeguards
+- **Wi-Fi Only & Retries:** Schedule syncs with `WorkManager` using `NetworkType.UNMETERED` when Wi-Fi-only is enabled.
+- **Passphrase Recovery:** Losing the passphrase makes end-to-end encrypted Drive backups permanently unrecoverable.
+- **Delta Sync:** Compare SHA-256 hashes or `updatedAt` timestamps to avoid re-uploading unchanged files.
 
 ---
 
