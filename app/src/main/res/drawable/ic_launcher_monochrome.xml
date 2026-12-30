@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Clean monochrome folder + peeking document silhouette within 66dp safe zone -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M38,31.5L63.5,31.5L71,39L71,41.5L74,41.5C77.3,41.5 80,44.2 80,47.5L80,69.5C80,72.8 77.3,75.5 74,75.5L34,75.5C30.7,75.5 28,72.8 28,69.5L28,40.5C28,37.2 30.7,34.5 34,34.5L34,35.5C34,33.3 35.8,31.5 38,31.5ZM37,35.5L37,42.5L71,42.5L71,41L64,41C62.6,41 61.5,39.9 61.5,38.5L61.5,34.5L38,34.5C37.4,34.5 37,34.9 37,35.5Z" />
+
+</vector>
